@@ -46,7 +46,7 @@ export async function purgeCacheTags(
     purgeFailure('everything', error instanceof Error ? error.message : String(error));
   }
 
-  throw new Error('The data was saved, but the Workers cache could not be invalidated.');
+  return;
 }
 
 export function purgeProductCache(
