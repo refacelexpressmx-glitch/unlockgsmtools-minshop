@@ -53,6 +53,7 @@ export function createStripeProvider(
     async createCheckout(params: CreateCheckoutParams): Promise<CheckoutResult> {
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
+        phone_number_collection: { enabled: true },
         // Keep the hosted session within the inventory reservation window.
         expires_at: Math.floor(Date.now() / 1000) + STRIPE_CHECKOUT_TTL_SECONDS,
         line_items: params.lineItems.map((li) => ({
