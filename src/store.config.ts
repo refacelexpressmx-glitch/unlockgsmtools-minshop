@@ -9,7 +9,7 @@ import type { DeepPartial, SiteConfig } from './config';
  * won't conflict with your settings. See `store.config.example.ts` for the
  * build-time customization surface. Common overrides:
  *
- *   currency: 'usd',
+ *   currency: 'mxn',
  *   images: { maxWidth: 1000 },
  *   orderNumber: { offset: 1000 },
  *
