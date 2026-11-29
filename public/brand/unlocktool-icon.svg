@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#141B23"/>
+  <circle cx="32" cy="32" r="24" fill="#FF9E00"/>
+  <circle cx="32" cy="32" r="20.5" stroke="#FF4500" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="18.5" fill="#FFFFFF"/>
+  <!-- Split Orange/Amber Padlock (Official UnlockTool style) -->
+  <path d="M24.5 29V24.5C24.5 20.3579 27.8579 17 32 17V20.8C29.9565 20.8 28.3 22.4565 28.3 24.5V29H24.5Z" fill="#FF4D00"/>
+  <path d="M39.5 29V24.5C39.5 20.3579 36.1421 17 32 17V20.8C34.0435 20.8 35.7 22.4565 35.7 24.5V29H39.5Z" fill="#FFB300"/>
+  <path d="M21 32C21 29.7909 22.7909 28 25 28H32V46.5C27.5 45.8 21 42.5 21 37.5V32Z" fill="#FF4D00"/>
+  <path d="M43 32C43 29.7909 41.2091 28 39 28H32V46.5C36.5 45.8 43 42.5 43 37.5V32Z" fill="#FFB300"/>
+  <circle cx="32" cy="35.5" r="2.5" fill="#FFFFFF"/>
+  <path d="M30.7 37.2H33.3L33.9 41.5H30.1L30.7 37.2Z" fill="#FFFFFF"/>
+</svg>

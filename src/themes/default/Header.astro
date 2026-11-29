@@ -4,31 +4,26 @@ import StoreNav from '../../features/storefront/controls/StoreNav.astro';
 import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
 import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
 import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+import AndroidCategoryMenu from '../../features/storefront/controls/AndroidCategoryMenu.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
- *
- * It renders on EVERY page, including cart, checkout, payment, account, and
- * Admin login. A broken header is a broken checkout, so keep the core controls
- * below and change their placement and styling rather than their markup.
- *
- * See CUSTOMIZING.md for the full contract.
+ * Encabezado oficial de UnlockGSMTools (Dark Tech + Verde Neón + Android 17 UI).
+ * - Izquierda: Logotipo oficial de UnlockGSMTools (o nombre de la tienda para pruebas sin logo).
+ * - Derecha: Menú principal interactivo con los 2 botones de categorías ("Licencias Digitales" y "Créditos de Servidor")
+ *   que despliegan el panel estilo Ajustes de Android con buscador instantáneo, más Carrito y Cuenta.
  */
 interface Props {
   model: StorefrontShellModel;
 }
 
 const { model } = Astro.props;
+const isUnlockGsmBrand = model.storeName.toLowerCase().includes('unlockgsm');
 ---
 
-{/* Announcement bar. Deliberately NOT fixed: the header below is sticky, so a
-    fixed bar would need the header offset by the bar's height — which varies
-    as the message wraps on narrow screens. Static means it's seen on load,
-    scrolls away, and costs no vertical space on mobile. */}
 {
   model.announcement && (
-    <div class="bg-brand text-on-brand">
-      <div class="mx-auto max-w-6xl px-6 py-2 text-center text-xs tracking-wide">
+    <div class="bg-brand text-on-brand font-bold">
+      <div class="mx-auto max-w-6xl px-4 py-2 text-center text-sm tracking-wide">
         {model.announcement.href ? (
           <a href={model.announcement.href} class="underline-offset-2 hover:underline">
             {model.announcement.text}
@@ -41,38 +36,69 @@ const { model } = Astro.props;
   )
 }
 
-<header class="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
-    <a href="/" aria-label={model.storeName} class="font-serif text-2xl tracking-tight">
+<header class="sticky top-0 z-30 border-b border-line bg-paper/92 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-[76rem] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
+    {/* Logotipo oficial Dark Tech + Verde Neón */}
+    <a
+      href="/"
+      aria-label={model.storeName}
+      class="group flex items-center gap-3 font-serif text-xl font-extrabold tracking-tight text-ink sm:text-2xl"
+    >
       {
         model.logo ? (
-          /* Not lazy: the header logo is above the fold on every page. The
-             store name stays the alt text, so the header still reads the
-             same to a screen reader or when the image fails. */
-          <img src={model.logo.src} alt={model.logo.alt} class="h-8 max-w-48 object-contain sm:h-10" />
+          <img
+            src={model.logo.src}
+            alt={model.logo.alt}
+            class="h-10 max-w-56 object-contain sm:h-11"
+          />
+        ) : isUnlockGsmBrand ? (
+          <span class="inline-flex items-center gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand/60 bg-surface shadow-[0_0_18px_rgba(57,255,20,0.18)] transition group-hover:border-brand">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#39FF14"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="3" />
+                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                <circle cx="12" cy="16.5" r="1.4" fill="#39FF14" />
+              </svg>
+            </span>
+            <span class="flex flex-col leading-none">
+              <span class="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                UNLOCK<span class="text-brand">GSM</span>TOOLS
+              </span>
+              <span class="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
+                unlockgsmtools.com · MX
+              </span>
+            </span>
+          </span>
         ) : (
           <span>{model.storeName}</span>
         )
       }
     </a>
+
+    {/* Buscador global oculto visualmente en móvil compacto pero accesible y funcional */}
     <StoreSearch
       action={model.search.action}
       query={model.search.query}
-      class="ml-auto hidden flex-1 justify-end sm:flex"
+      class="hidden lg:flex"
     />
-    {/* ml-auto pins the whole nav to the right edge of the header row, so it
-        stays flush right no matter how few items a merchant has.
-        min-w-0 is what lets long labels ellipsize instead of overflowing the
-        page: flex items default to min-width:auto, and without it here the
-        shrink stops at this level and the row grows past the viewport —
-        putting min-w-0 only on the links themselves is not enough. */}
+
+    {/* Menú principal ubicado del lado derecho */}
     <nav
-      aria-label="Primary"
-      class="ml-auto flex min-w-0 items-center gap-4 text-xs uppercase tracking-widest text-muted sm:gap-6"
+      aria-label="Navegación principal"
+      class="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3"
     >
+      <AndroidCategoryMenu menus={model.categoryMenus} />
       <StoreNav links={model.headerLinks} />
-      {/* Search input is desktop-only; give mobile a link to the search page. */}
-      <a href={model.search.action} class="hover:text-brand sm:hidden">Search</a>
       {model.cart.enabled && <StoreCartControl href={model.cart.href} />}
       {model.account.enabled && <StoreAccountControl href={model.account.href} />}
     </nav>

@@ -5,17 +5,9 @@ import ProductGallery from '../../features/storefront/controls/ProductGallery.as
 import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
- *
- * Composition only. Every price, URL, availability flag, and image on `model`
- * is already resolved; the route owns the 404, the metadata, and the JSON-LD.
- *
- * Keep <ProductGallery> and <ProductPurchaseForm>. The gallery owns the anchors
- * the variant selector scrolls to and the LCP treatment on the first frame; the
- * purchase form owns the field names, the sold-out states, and `data-fullpage`,
- * without which Buy now is captured by the cart drawer instead of navigating.
- *
- * See CUSTOMIZING.md for the full contract.
+ * Página oficial de producto de UnlockGSMTools (Español México, Dark Tech + Android 17 UI).
+ * Incluye banner publicitario oficial para UnlockTool con su propia paleta de marca
+ * (#FF4D00 / #FFB300) y conserva todos los contratos de <ProductGallery> y <ProductPurchaseForm>.
  */
 interface Props {
   model: ProductDetailModel;
@@ -23,106 +15,221 @@ interface Props {
 }
 
 const { model, purchase } = Astro.props;
+const isUnlockTool = model.name.toLowerCase().includes('unlocktool');
 ---
 
-<a href={model.backHref} class="text-xs uppercase tracking-widest text-faint hover:text-brand">
-  &larr; Back to shop
-</a>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <a
+    href={model.backHref}
+    class="android-pill-btn text-sm"
+  >
+    <span aria-hidden="true">&larr;</span>
+    <span>Volver a la tienda</span>
+  </a>
+
+  {
+    model.categories.length > 0 && (
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
+        {model.categories.map((category) => (
+          <a
+            href={category.href}
+            class="rounded-full border border-line bg-surface px-3.5 py-1.5 transition hover:border-brand hover:text-brand"
+          >
+            {category.text}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+{/* Banner publicitario oficial con identidad y paleta propia de UnlockTool (#FF4D00 / #FFB300) */}
+{
+  isUnlockTool && (
+    <section
+      aria-label="Promoción Oficial UnlockTool"
+      class="reveal mb-8 overflow-hidden rounded-3xl border border-[#FF6B00]/45 bg-gradient-to-r from-[#120d0a] via-[#17120e] to-[#0f1318] shadow-[0_18px_48px_-12px_rgba(255,90,0,0.28)]"
+    >
+      <div class="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-[#FFB300]/40 bg-[#FF5500]/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#FFB300]">
+            <span>Licencia Digital Oficial</span>
+            <span>&bull;</span>
+            <span>Sin Box ni Dongle</span>
+          </div>
+
+          <div class="mt-4 flex items-center gap-4">
+            <img
+              src="/brand/unlocktool-icon.svg"
+              alt="Logo oficial de UnlockTool"
+              width="56"
+              height="56"
+              class="h-14 w-14 shrink-0 rounded-2xl shadow-lg ring-2 ring-[#FFB300]/50"
+            />
+            <div>
+              <p class="font-serif text-3xl font-black tracking-tight sm:text-4xl">
+                <span class="text-[#FF5500]">UNLOCK</span><span class="text-[#FFB300]">TOOL</span>
+              </p>
+              <p class="text-sm font-semibold text-[#ffd999]/90">
+                Herramienta Multimarca #1 para Técnicos GSM · Android &amp; Apple iOS
+              </p>
+            </div>
+          </div>
+
+          <p class="mt-4 text-base leading-relaxed text-[#e6edf5]">
+            Desbloqueo FRP, Cuenta Mi, Flasheo de Firmware, Qualcomm EDL, MediaTek BROM, Samsung Odin y módulo Apple en una sola cuenta digital. Elige tu vigencia de <strong>3, 6 o 12 meses</strong> con activación directa.
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2.5 text-xs font-bold uppercase tracking-wide">
+            <span class="rounded-full border border-[#FF5500]/50 bg-[#FF5500]/15 px-3.5 py-1.5 text-[#FF8C42]">
+              3 Meses · $590 MXN
+            </span>
+            <span class="rounded-full border border-[#FFB300]/60 bg-[#FFB300]/15 px-3.5 py-1.5 text-[#FFC947]">
+              6 Meses · $790 MXN ( Ahorra )
+            </span>
+            <span class="rounded-full border border-[#39FF14]/50 bg-[#39FF14]/15 px-3.5 py-1.5 text-[#39FF14]">
+              12 Meses · $1,190 MXN ( Mejor Valor )
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <img
+            src="/brand/unlocktool-banner.jpg"
+            alt="Banner promocional UnlockTool Licencia Digital 3, 6 y 12 meses"
+            width="800"
+            height="450"
+            loading="eager"
+            decoding="async"
+            class="w-full rounded-2xl border border-[#FFB300]/30 object-cover shadow-xl"
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
 
 {
   model.error && (
-    <p class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+    <p class="mb-6 rounded-2xl border border-amber-400/40 bg-amber-950/60 px-4 py-3 text-base font-medium text-amber-200">
       {model.error}
     </p>
   )
 }
 
+<div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+  <div class="lg:col-span-6">
+    <div class="android-tile p-3 sm:p-4">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        soldOutLabel="Agotado"
+        class="reveal"
+      />
+    </div>
+  </div>
 
-<div class="mt-6 grid gap-10 md:grid-cols-2 md:gap-16">
-  <ProductGallery
-    images={model.images}
-    hero={model.heroImage}
-    soldOut={model.soldOut}
-    class="reveal"
-  />
+  <div class="reveal flex flex-col lg:col-span-6" style="animation-delay:90ms">
+    <div class="android-tile p-6 sm:p-8">
+      <div class="mb-3 flex flex-wrap items-center gap-2">
+        <span class="rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand">
+          Licencia Digital
+        </span>
+        {model.digitalDelivery && (
+          <span class="rounded-full border border-line bg-[#0d141c] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted">
+            Entrega Digital
+          </span>
+        )}
+      </div>
 
-  <div class="reveal flex flex-col" style="animation-delay:90ms">
+      <h1 class="font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        {model.name}
+      </h1>
+
+      <div class="mt-4 flex items-baseline gap-2 border-b border-line pb-5">
+        {model.priceVaries && (
+          <span class="text-base font-medium text-muted">Desde</span>
+        )}
+        <p
+          class="text-3xl font-black tabular-nums text-brand sm:text-4xl"
+          data-price-display
+          data-base={model.priceCents}
+          data-currency={model.currency}
+        >
+          {model.formattedPrice}
+        </p>
+      </div>
+
+      {
+        model.lowStock && (
+          <p data-low-stock class="mt-3 text-sm font-semibold text-amber-400">
+            Últimas licencias disponibles para entrega inmediata
+          </p>
+        )
+      }
+
+      <ProductPurchaseForm model={purchase} />
+
+      {/* Garantías estilo Ajustes de Android */}
+      <div class="mt-6 grid grid-cols-1 gap-2.5 border-t border-line pt-5 sm:grid-cols-2">
+        <div class="flex items-center gap-3 rounded-2xl bg-[#0d141c] px-4 py-3 text-sm text-muted">
+          <span class="text-brand font-bold">✓</span>
+          <span>Pago seguro con Stripe México</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-2xl bg-[#0d141c] px-4 py-3 text-sm text-muted">
+          <span class="text-brand font-bold">✓</span>
+          <span>Soporte directo por WhatsApp</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        data-share
+        data-share-title={model.name}
+        class="mt-5 hidden w-fit items-center gap-2 rounded-full border border-line bg-[#0d141c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted transition hover:border-brand hover:text-brand"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+          <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+        </svg>
+        <span data-share-label>Compartir producto</span>
+      </button>
+    </div>
+
     {
-      model.categories.length > 0 && (
-        <div class="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase tracking-widest text-faint">
-          {model.categories.map((category) => (
-            <a href={category.href} class="hover:text-brand">
-              {category.text}
-            </a>
-          ))}
+      model.descriptionHtml && (
+        <div class="android-tile mt-6 p-6 sm:p-8">
+          <h2 class="mb-4 font-serif text-xl font-extrabold tracking-tight text-ink">
+            Detalles y características de la licencia
+          </h2>
+          <div class="markdown-content text-base text-muted" set:html={model.descriptionHtml} />
         </div>
       )
     }
-
-    <h1 class="font-serif text-4xl tracking-tight">{model.name}</h1>
-    {model.digitalDelivery && <p class="mt-2 text-xs uppercase tracking-widest text-brand">Digital download</p>}
-    <p
-      class="mt-4 text-2xl tabular-nums text-muted"
-      data-price-display
-      data-base={model.priceCents}
-      data-currency={model.currency}
-    >
-      {model.priceVaries && <span class="text-base text-faint">from </span>}
-      {model.formattedPrice}
-    </p>
-    {
-      /* data-low-stock is the contract, not the wording. Reword or restyle it
-         freely; keep the marker so scarcity stays distinguishable from normal
-         availability without pinning copy. */
-      model.lowStock && (
-        <p data-low-stock class="mt-2 text-sm text-amber-700">
-          Low stock
-        </p>
-      )
-    }
-    {
-      model.descriptionHtml && (
-        <div class="markdown-content mt-6 max-w-prose text-muted" set:html={model.descriptionHtml} />
-      )
-    }
-
-    <ProductPurchaseForm model={purchase} />
-
-    {/* Share — hidden until JS confirms the browser can share or copy. Uses the
-        Web Share API (mobile/native sheet) with a clipboard-copy fallback. */}
-    <button
-      type="button"
-      data-share
-      data-share-title={model.name}
-      class="mt-6 hidden w-fit items-center gap-2 text-xs uppercase tracking-widest text-faint transition hover:text-brand"
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="18" cy="5" r="3" />
-        <circle cx="6" cy="12" r="3" />
-        <circle cx="18" cy="19" r="3" />
-        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
-        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
-      </svg>
-      <span data-share-label>Share</span>
-    </button>
   </div>
 </div>
 
 {
   model.related.length > 0 && (
-    <section class="mt-20 border-t border-line pt-12">
-      <h2 class="mb-8 text-xs uppercase tracking-[0.25em] text-faint">You may also like</h2>
-      <ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+    <section class="mt-16 border-t border-line pt-12">
+      <h2 class="mb-6 font-serif text-2xl font-extrabold tracking-tight text-ink">
+        También te puede interesar
+      </h2>
+      <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {model.related.map((card, i) => (
           <ProductCard card={card} index={i} headingLevel="h3" />
         ))}

@@ -2,11 +2,7 @@
 import type { StorefrontShellModel } from '../../features/storefront/models';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
- *
- * Footer links come from the merchant's navigation menu, already filtered to
- * targets that are actually publishable, so nothing here can render a dead
- * link. Like the header, this renders on every page.
+ * Pie de página de UnlockGSMTools en Español México (Dark Tech + Android 17 UI).
  */
 interface Props {
   model: StorefrontShellModel;
@@ -15,16 +11,25 @@ interface Props {
 const { model } = Astro.props;
 ---
 
-<footer class="border-t border-line">
-  <div
-    class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-10 text-xs uppercase tracking-widest text-muted"
-  >
-    <span>&copy; {model.storeName}</span>
+<footer class="mt-16 border-t border-line bg-[#090d12]">
+  <div class="mx-auto flex max-w-[76rem] flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <div class="flex flex-col gap-1.5">
+      <span class="font-serif text-lg font-extrabold tracking-tight text-ink">
+        &copy; {new Date().getFullYear()} {model.storeName}
+      </span>
+      <span class="text-sm text-muted">
+        Licencias Digitales y Créditos de Servidor GSM · Pagos seguros en MXN con Stripe México
+      </span>
+    </div>
+
     {
       model.footerLinks.length > 0 && (
-        <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <nav aria-label="Enlaces legales y soporte" class="flex flex-wrap items-center gap-3 text-sm font-medium text-muted">
           {model.footerLinks.map((link) => (
-            <a href={link.href} class="hover:text-brand">
+            <a
+              href={link.href}
+              class="rounded-full border border-line bg-surface px-4 py-1.5 transition hover:border-brand hover:text-brand"
+            >
               {link.text}
             </a>
           ))}

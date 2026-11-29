@@ -2,17 +2,16 @@
 import type { StorefrontPaginationModel } from '../models';
 
 /**
- * Page links. Owns the navigation landmark, `aria-current="page"`, and the
- * rel=prev/next hints crawlers use to understand a paginated series — all of
- * which are easy to drop when restyling, and invisible when they go missing.
+ * Paginación del catálogo en Español México. Mantiene aria-label="Pagination", aria-current="page" y rel="prev"/"next".
  */
 interface Props {
   model: StorefrontPaginationModel;
   class?: string;
 }
 
-const { model, class: className = 'mt-14 flex items-center justify-center gap-1' } = Astro.props;
-const linkCls = 'px-3 py-1.5 text-xs uppercase tracking-widest text-muted hover:text-brand';
+const { model, class: className = 'mt-14 flex items-center justify-center gap-2' } = Astro.props;
+const linkCls =
+  'rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-muted transition hover:border-brand hover:text-brand';
 ---
 
 {
@@ -20,17 +19,17 @@ const linkCls = 'px-3 py-1.5 text-xs uppercase tracking-widest text-muted hover:
     <nav class={className} aria-label="Pagination">
       {model.prevHref && (
         <a href={model.prevHref} class={linkCls} rel="prev">
-          Prev
+          Anterior
         </a>
       )}
       {model.items.map((item) =>
         item.page === null ? (
-          <span class="px-2 text-xs text-faint">…</span>
+          <span class="px-2 text-sm text-faint">…</span>
         ) : (
           <a
             href={item.href}
             aria-current={item.current ? 'page' : undefined}
-            class={`${linkCls} ${item.current ? 'font-medium text-brand' : ''}`}
+            class={`${linkCls} ${item.current ? 'border-brand bg-brand/15 text-brand' : ''}`}
           >
             {item.page}
           </a>
@@ -38,7 +37,7 @@ const linkCls = 'px-3 py-1.5 text-xs uppercase tracking-widest text-muted hover:
       )}
       {model.nextHref && (
         <a href={model.nextHref} class={linkCls} rel="next">
-          Next
+          Siguiente
         </a>
       )}
     </nav>

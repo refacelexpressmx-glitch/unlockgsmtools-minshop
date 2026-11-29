@@ -2,33 +2,40 @@
 import type { StorefrontSortModel } from '../models';
 
 /**
- * Sort controls. The hrefs arrive already built — including the direction flip
- * on the active field and the deliberate omission of `page` — so a template can
- * restyle these without changing which URLs the catalog exposes to crawlers or
- * to the cache.
+ * Controles de ordenamiento en Español México.
  */
 interface Props {
   model: StorefrontSortModel;
   class?: string;
 }
 
+const SORT_LABELS_ES: Record<string, string> = {
+  Newest: 'Más recientes',
+  Price: 'Precio',
+  Name: 'Nombre',
+};
+
 const {
   model,
   class: className =
-    'mb-8 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-xs uppercase tracking-widest text-muted',
+    'mb-8 flex flex-wrap items-center gap-2 text-sm font-medium text-muted',
 } = Astro.props;
 ---
 
 <div class={className}>
-  <span>Sort</span>
+  <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-faint">Ordenar:</span>
   {
     model.options.map((option) => (
       <a
         href={option.href}
         aria-current={option.current ? 'true' : undefined}
-        class={`hover:text-brand ${option.current ? 'text-brand' : ''}`}
+        class={`rounded-full border px-4 py-1.5 text-sm transition ${
+          option.current
+            ? 'border-brand bg-brand/15 font-semibold text-brand'
+            : 'border-line bg-surface text-muted hover:border-brand/60 hover:text-ink'
+        }`}
       >
-        {option.label}
+        {SORT_LABELS_ES[option.label] ?? option.label}
         {option.direction === 'asc' ? ' ↑' : option.direction === 'desc' ? ' ↓' : ''}
       </a>
     ))

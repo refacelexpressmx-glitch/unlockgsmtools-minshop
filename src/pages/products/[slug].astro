@@ -46,15 +46,22 @@ if (loaded.backfillRelated) {
     const out = document.querySelector('[data-price-display]');
     const track = document.querySelector('[data-hero-track]');
     if (form instanceof HTMLFormElement && out instanceof HTMLElement) {
-      const currency = (out.dataset.currency || 'usd').toUpperCase();
+      const currency = (out.dataset.currency || 'mxn').toUpperCase();
       const base = Number(out.dataset.base || '0');
-      const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
-      const divisor = 10 ** (fmt.resolvedOptions().maximumFractionDigits ?? 2);
+      const isMxn = currency === 'MXN';
+      const fmt = isMxn
+        ? new Intl.NumberFormat('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        : new Intl.NumberFormat('en-US', { style: 'currency', currency });
+      const divisor = isMxn ? 100 : 10 ** (fmt.resolvedOptions().maximumFractionDigits ?? 2);
 
-      // Scroll the gallery carousel to the variant's linked image (if any). The
-      // track is position:relative, so each image's offsetLeft is measured from the
-      // track's content box — exactly the scrollLeft needed to bring it flush left.
-      // data-image-id carries the gallery anchor (pimg_ public ID), never a row id.
+      const formatLive = (cents) => {
+        if (isMxn) {
+          const major = Math.round(cents / 100);
+          return `${major < 0 ? '-' : ''}$${fmt.format(Math.abs(major))} MXN`;
+        }
+        return fmt.format(cents / divisor);
+      };
+
       const showImage = (imageId) => {
         if (!(track instanceof HTMLElement) || !imageId) return;
         const img = document.getElementById(`pi-${imageId}`);
@@ -69,18 +76,16 @@ if (loaded.backfillRelated) {
         for (const e of form.querySelectorAll('input[name="extra"]:checked')) {
           cents += Number(e.getAttribute('data-price')) || 0;
         }
-        out.textContent = fmt.format(cents / divisor);
+        out.textContent = formatLive(cents);
         if (scroll && v) showImage(v.getAttribute('data-image-id') || '');
       };
-      // Sync price + carousel to the default-selected variant on load, and on every
-      // change. Setting track.scrollLeft only moves the carousel, never the page.
       form.addEventListener('change', () => update(true));
       update(true);
     }
   </script>
 
   <script>
-    // @ts-nocheck -- plain-JS client script (annotations would ship to the browser)
+    // @ts-nocheck -- plain-JS client script
     const btn = document.querySelector('[data-share]');
     if (btn instanceof HTMLElement) {
       const canShare = typeof navigator.share === 'function';
@@ -93,18 +98,17 @@ if (loaded.backfillRelated) {
           const url = location.href;
           const title = btn.dataset.shareTitle || document.title;
           if (canShare) {
-            // Rejects when the user dismisses the share sheet — that's expected.
             try {
               await navigator.share({ title, url });
             } catch {
-              /* user cancelled */
+              /* cancelado por el usuario */
             }
             return;
           }
           await navigator.clipboard.writeText(url);
           if (label) {
             const prev = label.textContent;
-            label.textContent = 'Link copied';
+            label.textContent = 'Enlace copiado';
             setTimeout(() => {
               label.textContent = prev;
             }, 1500);

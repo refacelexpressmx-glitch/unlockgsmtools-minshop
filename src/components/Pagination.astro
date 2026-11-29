@@ -2,13 +2,11 @@
 interface Props {
   page: number;
   totalPages: number;
-  /** Build the href for a given page (keeps existing query params, e.g. ?q=). */
   hrefFor: (page: number) => string;
 }
 
 const { page, totalPages, hrefFor } = Astro.props;
 
-// Compact page list with … gaps, e.g. 1 … 4 5 6 … 20
 function windowed(cur: number, total: number): (number | '…')[] {
   const keep = new Set<number>([1, total, cur, cur - 1, cur + 1]);
   const nums = [...keep].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
@@ -23,25 +21,26 @@ function windowed(cur: number, total: number): (number | '…')[] {
 }
 
 const items = totalPages > 1 ? windowed(page, totalPages) : [];
-const linkCls = 'px-3 py-1.5 text-xs uppercase tracking-widest text-muted hover:text-brand';
+const linkCls =
+  'rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-muted transition hover:border-brand hover:text-brand';
 ---
 
 {
   totalPages > 1 && (
-    <nav class="mt-14 flex items-center justify-center gap-1" aria-label="Pagination">
+    <nav class="mt-14 flex items-center justify-center gap-2" aria-label="Pagination">
       {page > 1 && (
         <a href={hrefFor(page - 1)} class={linkCls} rel="prev">
-          Prev
+          Anterior
         </a>
       )}
       {items.map((it) =>
         it === '…' ? (
-          <span class="px-2 text-xs text-faint">…</span>
+          <span class="px-2 text-sm text-faint">…</span>
         ) : (
           <a
             href={hrefFor(it)}
             aria-current={it === page ? 'page' : undefined}
-            class={`${linkCls} ${it === page ? 'font-medium text-brand' : ''}`}
+            class={`${linkCls} ${it === page ? 'border-brand bg-brand/15 text-brand' : ''}`}
           >
             {it}
           </a>
@@ -49,7 +48,7 @@ const linkCls = 'px-3 py-1.5 text-xs uppercase tracking-widest text-muted hover:
       )}
       {page < totalPages && (
         <a href={hrefFor(page + 1)} class={linkCls} rel="next">
-          Next
+          Siguiente
         </a>
       )}
     </nav>

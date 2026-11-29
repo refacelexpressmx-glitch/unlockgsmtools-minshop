@@ -17,6 +17,12 @@ import {
   type MenuItemRow,
 } from './features/navigation/db';
 import {
+  CATEGORY_MENU_SQL,
+  buildCategoryMenus,
+  type CategoryMenuRow,
+} from './features/navigation/categoryMenu';
+import { getConfig } from './config';
+import {
   checkRateLimit,
   rateLimitBucket,
   rateLimitedResponse,
@@ -80,9 +86,10 @@ async function gate(context: APIContext, next: MiddlewareNext): Promise<Response
     const wantsMenus = !path.startsWith('/admin');
     try {
       if (wantsMenus) {
-        const [settings, menus] = await env.DB.batch<Record<string, string>>([
+        const [settings, menus, catMenuRows] = await env.DB.batch<Record<string, string>>([
           env.DB.prepare(STORE_SETTINGS_SQL),
           env.DB.prepare(MENU_ITEMS_SQL),
+          env.DB.prepare(CATEGORY_MENU_SQL),
         ]);
         context.locals.settings = parseStoreSettings(
           (settings.results ?? []) as Array<{ key: string; value: string }>,
@@ -91,18 +98,18 @@ async function gate(context: APIContext, next: MiddlewareNext): Promise<Response
           (menus.results ?? []) as unknown as MenuItemRow[],
           context.locals.settings.homePage,
         );
+        context.locals.categoryMenus = buildCategoryMenus(
+          (catMenuRows.results ?? []) as unknown as CategoryMenuRow[],
+          getConfig().images.baseUrl,
+        );
       } else {
         context.locals.settings = await getStoreSettings(env.DB);
       }
     } catch {
-      // A batch is all-or-nothing, so a missing `menu_items` table (pre-migration)
-      // would take settings down with it — and losing settings silently
-      // disables the first-run setup funnel below. Retry settings alone.
-      // Empty menus render a bare header and a copyright-only footer: degraded
-      // but navigable. Losing settings is not.
       try {
         context.locals.settings = await getStoreSettings(env.DB);
         context.locals.menus = EMPTY_MENUS;
+        context.locals.categoryMenus = buildCategoryMenus([], getConfig().images.baseUrl);
       } catch {
         // Settings table missing too → fall back to build-time defaults.
       }

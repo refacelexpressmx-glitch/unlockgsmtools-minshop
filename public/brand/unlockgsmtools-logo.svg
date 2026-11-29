@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 56" fill="none">
+  <defs>
+    <linearGradient id="neonGlow" x1="0" y1="0" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#39FF14"/>
+      <stop offset="100%" stop-color="#00E676"/>
+    </linearGradient>
+  </defs>
+  <!-- Android 17 Tile Emblem -->
+  <rect x="2" y="4" width="48" height="48" rx="15" fill="#121A22" stroke="url(#neonGlow)" stroke-width="2.2"/>
+  <!-- Open Shackle -->
+  <path d="M18.5 25V18.5C18.5 14.3579 21.8579 11 26 11C29.218 11 31.9619 13.028 33.024 15.88" stroke="#39FF14" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Lock Body -->
+  <rect x="14" y="24.5" width="24" height="19" rx="6.5" fill="#0B0F14" stroke="#39FF14" stroke-width="2.4"/>
+  <circle cx="26" cy="32.5" r="2.6" fill="#39FF14"/>
+  <path d="M26 35V38.5" stroke="#39FF14" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Typography: UNLOCK GSM TOOLS .com -->
+  <text x="62" y="34" font-family="'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif" font-weight="800" font-size="24" letter-spacing="-0.6" fill="#F3F7FA">
+    UNLOCK<tspan fill="#39FF14">GSM</tspan>TOOLS
+  </text>
+  <text x="63" y="47" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-weight="600" font-size="10.5" letter-spacing="2.4" fill="#8FA3B3">
+    UNLOCKGSMTOOLS.COM · MÉXICO
+  </text>
+</svg>

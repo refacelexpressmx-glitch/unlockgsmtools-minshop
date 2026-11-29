@@ -38,6 +38,8 @@ declare namespace App {
     /** Resolved header/footer navigation, batched with settings so uncached
      *  routes (/cart, /checkout, /account) pay no extra round trip. */
     menus?: import('./features/navigation/db').Menus;
+    /** Android-style category dropdown menus (Licencias Digitales & Créditos de Servidor). */
+    categoryMenus?: import('./features/storefront/models').StorefrontCategoryDropdown[];
   }
 }
 

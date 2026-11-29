@@ -2,23 +2,9 @@
 import type { ProductPurchaseModel } from '../models';
 
 /**
- * The purchase controls — the one part of the storefront a template must never
- * reimplement.
- *
- * It owns the form actions and methods, the hidden public IDs, the variant and
- * extra field names (`variant_id`, `extra`), the required/disabled states that
- * keep a sold-out option unselectable, and `data-fullpage` on Buy now.
- *
- * `data-fullpage` is the subtle one: the shell's cart script intercepts submits
- * to open the drawer, and this attribute is what tells it to stand back so
- * /express gets a real full-page navigation. Losing it silently routes buy-now
- * through the cart drawer instead.
- *
- * Two shapes, because they are genuinely different contracts. With options,
- * ONE form holds the selectors so both buttons share the chosen variant and
- * add-ons; Buy now overrides method and action so /express is a safe history
- * entry (Back never asks to resubmit). Without options there is nothing to
- * share, so each button is its own minimal form.
+ * Controles de compra en Español México con apariencia táctil estilo Ajustes de Android 17.
+ * Conserva todos los nombres de campos (`product_id`, `variant_id`, `extra`), estados disabled/required
+ * y `data-fullpage` en Comprar ahora.
  */
 interface Props {
   model: ProductPurchaseModel;
@@ -31,25 +17,25 @@ const showAny = model.showAddToCart || model.showBuyNow;
 {
   showAny &&
     (model.hasOptions ? (
-      <form method="POST" action={model.cartAction} class="mt-8 max-w-sm" data-options-form>
+      <form method="POST" action={model.cartAction} class="mt-8 w-full max-w-lg" data-options-form>
         <input type="hidden" name="_action" value="add" />
         <input type="hidden" name="product_id" value={model.productId} />
 
         {model.variants.length > 0 && (
           <fieldset class="mb-6">
-            <legend class="mb-2 text-xs uppercase tracking-widest text-muted">
-              {model.variantLabel || 'Option'}
+            <legend class="mb-3 text-sm font-bold uppercase tracking-wider text-brand">
+              {model.variantLabel || 'Selecciona tu plan'}
             </legend>
-            <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-3">
               {model.variants.map((variant) => (
                 <label
-                  class={`flex items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-sm transition ${
+                  class={`flex items-center justify-between gap-4 rounded-2xl border bg-surface px-5 py-4 text-base transition ${
                     variant.soldOut
-                      ? 'cursor-not-allowed border-line text-faint'
+                      ? 'cursor-not-allowed border-line opacity-60 text-faint'
                       : 'cursor-pointer border-line hover:border-brand'
                   }`}
                 >
-                  <span class="flex items-center gap-3">
+                  <span class="flex items-center gap-3.5">
                     <input
                       type="radio"
                       name="variant_id"
@@ -59,14 +45,16 @@ const showAny = model.showAddToCart || model.showBuyNow;
                       checked={variant.defaultSelected}
                       data-price={variant.priceCents}
                       data-image-id={variant.imageAnchor}
-                      class="accent-brand"
+                      class="h-5 w-5 accent-brand"
                     />
-                    <span>
+                    <span class="font-semibold text-ink">
                       {variant.label}
-                      {variant.soldOut && ' — sold out'}
+                      {variant.soldOut && ' — Agotado'}
                     </span>
                   </span>
-                  <span class="tabular-nums text-muted">{variant.formattedPrice}</span>
+                  <span class="text-lg font-extrabold tabular-nums text-brand">
+                    {variant.formattedPrice}
+                  </span>
                 </label>
               ))}
             </div>
@@ -75,21 +63,23 @@ const showAny = model.showAddToCart || model.showBuyNow;
 
         {model.extras.length > 0 && (
           <fieldset class="mb-6">
-            <legend class="mb-2 text-xs uppercase tracking-widest text-muted">Add-ons</legend>
-            <div class="flex flex-col gap-2">
+            <legend class="mb-3 text-sm font-bold uppercase tracking-wider text-muted">
+              Complementos adicionales
+            </legend>
+            <div class="flex flex-col gap-3">
               {model.extras.map((extra) => (
-                <label class="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-line px-4 py-2.5 text-sm transition hover:border-brand">
+                <label class="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-5 py-3.5 text-base transition hover:border-brand">
                   <span class="flex items-center gap-3">
                     <input
                       type="checkbox"
                       name="extra"
                       value={extra.id}
                       data-price={extra.priceDeltaCents}
-                      class="accent-brand"
+                      class="h-5 w-5 accent-brand"
                     />
-                    <span>{extra.label}</span>
+                    <span class="font-medium text-ink">{extra.label}</span>
                   </span>
-                  <span class="tabular-nums text-muted">+{extra.formattedPriceDelta}</span>
+                  <span class="font-bold tabular-nums text-brand">+{extra.formattedPriceDelta}</span>
                 </label>
               ))}
             </div>
@@ -97,39 +87,50 @@ const showAny = model.showAddToCart || model.showBuyNow;
         )}
 
         {model.soldOut ? (
-          <span class="inline-block cursor-not-allowed rounded-md border border-line px-8 py-3 text-sm font-medium uppercase tracking-wider text-faint">
-            Sold out
+          <span class="inline-block cursor-not-allowed rounded-full border border-line bg-surface px-8 py-4 text-base font-bold uppercase tracking-wider text-faint">
+            Agotado
           </span>
         ) : (
-          <div class="flex flex-wrap gap-3">
-            {model.showAddToCart && (
-              <button
-                type="submit"
-                class="rounded-md border border-line px-8 py-3 text-sm font-medium uppercase tracking-wider text-muted transition hover:border-brand hover:text-brand"
-              >
-                Add to cart
-              </button>
-            )}
+          <div class="grid gap-3 sm:grid-cols-2">
             {model.showBuyNow && (
               <button
                 type="submit"
                 formaction={model.expressAction}
                 formmethod="GET"
                 data-fullpage
-                class="rounded-md bg-brand px-8 py-3 text-sm font-medium uppercase tracking-wider text-on-brand transition hover:bg-brand-hover"
+                class="flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-4 text-base font-extrabold uppercase tracking-wide text-on-brand shadow-[0_0_24px_rgba(57,255,20,0.3)] transition hover:bg-brand-hover active:scale-[0.98]"
               >
-                Buy now
+                Comprar ahora
+              </button>
+            )}
+            {model.showAddToCart && (
+              <button
+                type="submit"
+                class="flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-7 py-4 text-base font-bold uppercase tracking-wide text-ink transition hover:border-brand hover:text-brand active:scale-[0.98]"
+              >
+                Agregar al carrito
               </button>
             )}
           </div>
         )}
       </form>
     ) : (
-      <div class="mt-10 flex gap-3">
+      <div class="mt-8 flex flex-wrap gap-3">
         {model.soldOut && (
-          <span class="cursor-not-allowed rounded-md border border-line px-8 py-3 text-sm font-medium uppercase tracking-wider text-faint">
-            Sold out
+          <span class="cursor-not-allowed rounded-full border border-line bg-surface px-8 py-4 text-base font-bold uppercase tracking-wider text-faint">
+            Agotado
           </span>
+        )}
+        {!model.soldOut && model.showBuyNow && (
+          <form method="GET" action={model.expressAction}>
+            <input type="hidden" name="product_id" value={model.productId} />
+            <button
+              type="submit"
+              class="rounded-full bg-brand px-8 py-4 text-base font-extrabold uppercase tracking-wide text-on-brand shadow-[0_0_24px_rgba(57,255,20,0.3)] transition hover:bg-brand-hover active:scale-[0.98]"
+            >
+              Comprar ahora
+            </button>
+          </form>
         )}
         {!model.soldOut && model.showAddToCart && (
           <form method="POST" action={model.cartAction}>
@@ -137,20 +138,9 @@ const showAny = model.showAddToCart || model.showBuyNow;
             <input type="hidden" name="product_id" value={model.productId} />
             <button
               type="submit"
-              class="rounded-md border border-line px-8 py-3 text-sm font-medium uppercase tracking-wider text-muted transition hover:border-brand hover:text-brand"
+              class="rounded-full border border-line bg-surface px-8 py-4 text-base font-bold uppercase tracking-wide text-ink transition hover:border-brand hover:text-brand active:scale-[0.98]"
             >
-              Add to cart
-            </button>
-          </form>
-        )}
-        {!model.soldOut && model.showBuyNow && (
-          <form method="GET" action={model.expressAction}>
-            <input type="hidden" name="product_id" value={model.productId} />
-            <button
-              type="submit"
-              class="rounded-md bg-brand px-8 py-3 text-sm font-medium uppercase tracking-wider text-on-brand transition hover:bg-brand-hover"
-            >
-              Buy now
+              Agregar al carrito
             </button>
           </form>
         )}

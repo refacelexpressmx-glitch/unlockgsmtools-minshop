@@ -3,25 +3,12 @@ import type { ProductCardModel } from '../../features/storefront/models';
 import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store, and upstream will
- * not rewrite it. It renders every product card on the storefront: catalog,
- * category, search, and recommendations.
- *
- * The contract, in full:
- *   - `card` is a ProductCardModel. Its URLs, price string, and availability
- *     are already resolved; do not recompute them.
- *   - Render the image through <StoreImage>. It owns responsive attributes and
- *     LCP behavior; copying its markup to change spacing loses both.
- *   - `card.inStock` is a boolean on purpose. Exact stock counts are private.
- *
- * See CUSTOMIZING.md for the full store-owned surface.
+ * Tarjeta de producto estilo Ajustes de Android 17 (Dark Tech + Verde Neón).
+ * Mantiene el contrato estricto de ProductCardModel y <StoreImage>.
  */
 interface Props {
   card: ProductCardModel;
-  /** Stagger index for the page-load reveal (capped at 8 steps). */
   index?: number;
-  /** Heading level for the card title, so cards nested under a section heading
-   *  keep the document outline correct. */
   headingLevel?: 'h2' | 'h3';
 }
 
@@ -30,22 +17,59 @@ const Heading = headingLevel;
 ---
 
 <li class="reveal group" style={`animation-delay:${Math.min(index, 8) * 60}ms`}>
-  <a href={card.href} class="block">
-    <div class="relative overflow-hidden rounded-md bg-surface">
+  <a href={card.href} class="android-tile flex h-full flex-col overflow-hidden p-3 sm:p-4">
+    <div class="relative overflow-hidden rounded-2xl bg-[#0b1016] ring-1 ring-white/5">
       <StoreImage
         image={card.image}
         fade
-        class={`aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]${card.inStock ? '' : ' opacity-60'}`}
+        class={`aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]${card.inStock ? '' : ' opacity-55'}`}
       />
       {
-        !card.inStock && (
-          <span class="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs uppercase tracking-widest text-muted ring-1 ring-line">
-            Sold out
+        card.inStock ? (
+          <span class="absolute right-3 top-3 rounded-full bg-[#0b0f14]/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand ring-1 ring-brand/40 backdrop-blur">
+            Disponible
+          </span>
+        ) : (
+          <span class="absolute left-3 top-3 rounded-full bg-[#0b0f14]/95 px-3 py-1 text-xs font-bold uppercase tracking-wider text-muted ring-1 ring-line">
+            Agotado
           </span>
         )
       }
     </div>
-    <Heading class="mt-4 text-sm font-medium tracking-tight">{card.name}</Heading>
-    <p class="mt-1 text-sm tabular-nums text-muted">{card.formattedPrice}</p>
+
+    <div class="mt-4 flex flex-1 flex-col justify-between gap-2 px-1">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand/90">
+          Activación Digital
+        </span>
+        <Heading class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-ink group-hover:text-brand sm:text-xl">
+          {card.name}
+        </Heading>
+      </div>
+
+      <div class="mt-2 flex items-center justify-between border-t border-line/80 pt-3">
+        <div class="flex flex-col">
+          <span class="text-xs text-faint">Desde</span>
+          <p class="text-xl font-extrabold tabular-nums text-brand">
+            {card.formattedPrice}
+          </p>
+        </div>
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-[#0d141c] text-ink transition group-hover:border-brand group-hover:bg-brand group-hover:text-on-brand">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </span>
+      </div>
+    </div>
   </a>
 </li>

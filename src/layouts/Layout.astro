@@ -62,14 +62,14 @@ const query =
     ? normalizeSearchQuery(Astro.url.searchParams.get('q') ?? '')
     : '';
 
-const desc = (description ?? `Shop ${storeName}.`).slice(0, 160);
+const desc = (
+  description ??
+  `${storeName} — Licencias Digitales y Créditos de Servidor GSM en México. Pagos en MXN.`
+).slice(0, 160);
 const origin = publicOrigin(Astro.url.origin, env.CANONICAL_ORIGIN);
 const canonical = canonicalOverride ?? new URL(Astro.url.pathname, origin).href;
 const ogImage = image ? new URL(image, origin).href : undefined;
 
-// The header and footer are store-owned, so they receive a model rather than
-// request context. Built from values middleware already loaded — no extra D1
-// read, on routes (checkout, pay) least able to afford one.
 const shell = buildShellModel({
   storeName,
   logoImageKey,
@@ -81,22 +81,24 @@ const shell = buildShellModel({
   searchQuery: query,
   cartEnabled,
   accountsEnabled: accountsOn,
+  categoryMenus: Astro.locals.categoryMenus,
 });
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es-MX">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {/* Declared so Safari stops probing the site root for it. Those probes are
-        not free here: /apple-touch-icon*.png is not excluded by the middleware's
-        document check, so each 404 ran the settings+menus D1 batch and rendered
-        the branded 404 page. The files are also present as static assets, which
-        answers the agents that probe regardless without invoking the Worker. */}
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -113,11 +115,6 @@ const shell = buildShellModel({
     <meta name="twitter:description" content={desc} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
 
-    {/* Progressive image reveal, site-wide. The marker class is added in <head>,
-        before any image markup is parsed, so incomplete images start on their
-        neutral frame instead of flashing white. Capture-phase listeners catch
-        every [data-image-fade] on the page, including images added later. With
-        scripts blocked the class is never added and images stay visible. */}
     <script is:inline>
       document.documentElement.classList.add('image-fade-enabled');
       const finishImageFade = (event) => {
@@ -139,32 +136,25 @@ const shell = buildShellModel({
 
     <StoreFooter model={shell} />
 
-    {/* Slide-out cart drawer. Progressive enhancement: hidden + inert until JS
-        opens it; the /cart page and plain form posts are the no-JS baseline. */}
     <div
       data-cart-drawer
       class="invisible pointer-events-none fixed inset-0 z-40"
       role="dialog"
       aria-modal="true"
-      aria-label="Cart"
+      aria-label="Carrito de compras"
     >
-      <div data-cart-backdrop class="absolute inset-0 bg-black/30 opacity-0 transition-opacity duration-300"></div>
+      <div data-cart-backdrop class="absolute inset-0 bg-black/65 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
       <aside
         data-cart-panel
-        class="absolute right-0 top-0 flex h-full w-full max-w-md translate-x-full flex-col bg-paper shadow-xl transition-transform duration-300"
+        class="absolute right-0 top-0 flex h-full w-full max-w-md translate-x-full flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-300"
       >
         <div class="flex items-center justify-between border-b border-line px-6 py-5">
-          <h2 class="font-serif text-2xl tracking-tight">Your cart</h2>
-          {/* 44px box, not a bare glyph: the hit area was only as big as the
-              × itself, which is well under the 44×44 minimum for a touch target
-              — and this is the primary way out of a full-height mobile drawer.
-              -mr-2 pulls the enlarged box back so the × stays optically aligned
-              with the panel's px-6 edge. */}
+          <h2 class="font-serif text-2xl font-extrabold tracking-tight text-ink">Tu carrito</h2>
           <button
             type="button"
             data-cart-close
-            aria-label="Close cart"
-            class="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-faint transition-colors hover:bg-surface hover:text-brand"
+            aria-label="Cerrar carrito"
+            class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-3xl leading-none text-muted transition-colors hover:bg-surface hover:text-brand"
           >
             &times;
           </button>

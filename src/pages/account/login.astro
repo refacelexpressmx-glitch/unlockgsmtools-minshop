@@ -44,48 +44,49 @@ if (Astro.request.method === 'POST') {
 }
 ---
 
-<Layout title="Sign in">
-  <div class="mx-auto max-w-sm py-10">
-    <h1 class="mb-2 font-serif text-3xl tracking-tight sm:text-4xl">Sign in</h1>
+<Layout title="Iniciar sesión">
+  <div class="mx-auto max-w-md py-10">
+    <div class="android-tile p-6 sm:p-8">
+      <h1 class="mb-2 font-serif text-3xl font-extrabold tracking-tight sm:text-4xl">Iniciar sesión</h1>
 
-    {
-      sent ? (
-        <p class="rounded-md border border-line bg-surface px-4 py-3 text-sm text-muted">
-          Check your email — we sent a one-time sign-in link. It expires in 15 minutes.
-        </p>
-      ) : (
-        <Fragment>
-          <p class="mb-5 text-sm text-muted">
-            Enter your email and we'll send a sign-in link — no password needed. Use the address
-            from your orders to see your order history.
+      {
+        sent ? (
+          <p class="rounded-2xl border border-brand/40 bg-brand/10 px-4 py-3 text-base text-ink">
+            Revisa tu correo — te enviamos un enlace único de acceso válido por 15 minutos.
           </p>
-          {error && (
-            <p class="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
+        ) : (
+          <Fragment>
+            <p class="mb-5 text-base text-muted">
+              Ingresa el correo electrónico con el que hiciste tus compras para recibir un enlace de acceso directo sin contraseña.
             </p>
-          )}
-          <form method="POST" class="space-y-3">
-            <input
-              type="email"
-              name="email"
-              required
-              autofocus
-              autocomplete="email"
-              placeholder="you@example.com"
-              class="w-full rounded-md border border-line px-3 py-2"
-            />
-            <div class="flex justify-center">
-              <Turnstile />
-            </div>
-            <button
-              type="submit"
-              class="w-full rounded-md bg-brand px-4 py-2.5 font-medium text-on-brand hover:bg-brand-hover"
-            >
-              Send sign-in link
-            </button>
-          </form>
-        </Fragment>
-      )
-    }
+            {error && (
+              <p class="mb-4 rounded-2xl border border-red-400/40 bg-red-950/60 px-4 py-3 text-sm text-red-200">
+                {error}
+              </p>
+            )}
+            <form method="POST" class="space-y-4">
+              <input
+                type="email"
+                name="email"
+                required
+                autofocus
+                autocomplete="email"
+                placeholder="tucorreo@ejemplo.com"
+                class="w-full rounded-2xl border border-line bg-[#0c1218] px-4 py-3 text-base text-ink focus:border-brand focus:outline-none"
+              />
+              <div class="flex justify-center">
+                <Turnstile />
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-full bg-brand px-6 py-3.5 text-base font-extrabold uppercase tracking-wide text-on-brand hover:bg-brand-hover"
+              >
+                Enviar enlace de acceso
+              </button>
+            </form>
+          </Fragment>
+        )
+      }
+    </div>
   </div>
 </Layout>

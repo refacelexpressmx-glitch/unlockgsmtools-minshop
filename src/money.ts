@@ -41,16 +41,25 @@ export function toMajorUnits(minor: number, currency: string): number {
 // currency and reuse it (a product listing calls this once per item).
 const priceFormatters = new Map<string, Intl.NumberFormat>();
 
+const mxnIntegerFormatter = new Intl.NumberFormat('es-MX', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 /**
  * Format minor units for display, in an EXPLICIT currency.
  *
- * The currency is required on purpose. `config.formatPrice` defaults it to the
- * store's configured currency, which reads deployment vars — harmless in a
- * route, but it makes any caller binding-aware. Presentation builders take the
- * currency from their caller instead, so they stay pure and unit-testable.
+ * For MXN (Pesos Mexicanos), UnlockGSMTools displays integer prices without
+ * centavos (e.g., `$590 MXN`, `$1,190 MXN`) while keeping minor units (cents)
+ * intact for D1 and Stripe.
  */
 export function formatMoney(cents: number, currency: string): string {
   const code = currency.toUpperCase();
+  if (code === 'MXN') {
+    const major = Math.round(toMajorUnits(cents, currency));
+    const sign = major < 0 ? '-' : '';
+    return `${sign}$${mxnIntegerFormatter.format(Math.abs(major))} MXN`;
+  }
   let formatter = priceFormatters.get(code);
   if (!formatter) {
     formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: code });

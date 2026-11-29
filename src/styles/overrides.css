@@ -1,16 +1,181 @@
 /*
- * ── Merchant token overrides ─────────────────────────────────────────────
- * Intentionally empty.
- *
- * Design tokens now ship with the theme that uses them, in
- * src/themes/<theme>/tokens.css, so selecting a theme brings its palette,
- * fonts, radii, and prose scale with it.
- *
- * This file is applied AFTER the active theme, so anything declared here wins.
- * Put a store's own brand values in it. Leaving it empty is normal — it means
- * the store uses its theme's tokens unchanged.
- *
- * Declare ordinary custom properties, not an @theme block: the active theme
- * already defines the Tailwind theme, and a second @theme would redeclare the
- * same namespaces rather than override their values.
+ * Estilos visuales y táctiles estilo Ajustes de Android 17 (Dark Tech + Verde Neón).
+ * Se aplica únicamente al storefront (overrides.css no se importa en admin.css).
  */
+
+html {
+  color-scheme: dark;
+  font-size: 16.5px;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(57, 255, 20, 0.07), transparent 36%),
+    radial-gradient(circle at 85% 8%, rgba(0, 230, 118, 0.05), transparent 32%);
+  background-attachment: fixed;
+  line-height: 1.6;
+}
+
+/* Bloques de código y citas en descripciones oscuras */
+.markdown-content code {
+  background: #1a2430;
+  color: #39ff14;
+  border: 1px solid #263445;
+  border-radius: 0.5rem;
+  padding: 0.15rem 0.45rem;
+}
+
+.markdown-content pre {
+  background: #0f151c;
+  border: 1px solid #212c38;
+  border-radius: 1rem;
+}
+
+.markdown-content blockquote {
+  border-left-color: #39ff14;
+  color: #a6b7c6;
+  background: rgba(57, 255, 20, 0.04);
+  padding: 0.85rem 1.15rem;
+  border-radius: 0 0.85rem 0.85rem 0;
+}
+
+.markdown-content strong {
+  color: #ffffff;
+}
+
+/* Sensación táctil de tarjetas estilo Ajustes de Android */
+.android-tile {
+  background: linear-gradient(180deg, #161f29 0%, #121921 100%);
+  border: 1px solid #23303e;
+  border-radius: 1.35rem;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.android-tile:hover {
+  border-color: rgba(57, 255, 20, 0.55);
+  box-shadow: 0 8px 28px -8px rgba(57, 255, 20, 0.16);
+}
+
+.android-tile:active {
+  transform: scale(0.985);
+}
+
+/* Píldoras interactivas del menú superior estilo Android Quick Settings */
+.android-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  background: #151e28;
+  border: 1px solid #263545;
+  padding: 0.62rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f3f7fa;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.14s ease;
+}
+
+.android-pill-btn:hover,
+.android-pill-btn[aria-expanded='true'] {
+  background: rgba(57, 255, 20, 0.12);
+  border-color: #39ff14;
+  color: #39ff14;
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.18);
+}
+
+.android-pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* Contenedor desplegable tipo Ajustes de Android */
+.android-settings-sheet {
+  background: #111820;
+  border: 1px solid #283848;
+  border-radius: 1.5rem;
+  box-shadow:
+    0 22px 50px -10px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(57, 255, 20, 0.12);
+}
+
+/* Renglón de producto dentro del menú desplegable estilo Android Settings */
+.android-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.78rem 0.95rem;
+  border-radius: 1rem;
+  background: #17202b;
+  border: 1px solid transparent;
+  color: #f3f7fa;
+  font-size: 1rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.android-settings-row:hover {
+  background: #1d2937;
+  border-color: rgba(57, 255, 20, 0.5);
+  color: #39ff14;
+}
+
+.android-settings-row:active {
+  transform: scale(0.985);
+}
+
+/* Apertura por hover en escritorio (dispositivos con puntero fino) + click/tap en todos */
+@media (hover: hover) and (pointer: fine) {
+  [data-cat-dropdown]:hover > [data-cat-panel],
+  [data-cat-dropdown]:focus-within > [data-cat-panel] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  [data-cat-dropdown]:hover > button [data-cat-chevron] {
+    transform: rotate(180deg);
+    color: #39ff14;
+  }
+}
+
+[data-cat-dropdown][data-open='true'] > [data-cat-panel] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+[data-cat-dropdown][data-open='true'] > button {
+  background: rgba(57, 255, 20, 0.14);
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+[data-cat-dropdown][data-open='true'] > button [data-cat-chevron] {
+  transform: rotate(180deg);
+  color: #39ff14;
+}
+
+/* Tarjetas de variantes seleccionables estilo Android Settings Radio Card */
+[data-options-form] label:has(input[type='radio']:checked) {
+  border-color: #39ff14 !important;
+  background-color: rgba(57, 255, 20, 0.1) !important;
+  box-shadow: 0 0 0 1px rgba(57, 255, 20, 0.35), 0 8px 20px -6px rgba(57, 255, 20, 0.2);
+}

@@ -1,6 +1,10 @@
 import type { MenuItem } from '../navigation/db';
 import { mediaUrl } from '../media/url';
-import type { StorefrontLink, StorefrontShellModel } from './models';
+import type {
+  StorefrontCategoryDropdown,
+  StorefrontLink,
+  StorefrontShellModel,
+} from './models';
 
 /**
  * Builds the header/footer model.
@@ -28,6 +32,8 @@ export interface ShellInput {
   searchQuery: string;
   cartEnabled: boolean;
   accountsEnabled: boolean;
+  /** Optional interactive category menus ordered by best-sellers first. */
+  categoryMenus?: StorefrontCategoryDropdown[];
 }
 
 const toLink = (item: MenuItem): StorefrontLink => ({ text: item.text, href: item.href });
@@ -39,9 +45,6 @@ export function buildShellModel(input: ShellInput): StorefrontShellModel {
       ? {
           src: mediaUrl(input.logoImageKey, input.imageBaseUrl),
           alt: input.storeName,
-          // The header logo is above the fold on every route, so it is never
-          // lazy. It has no responsive ladder — one small asset, no usage
-          // variants — which is why it carries no srcset or sizes.
           priority: true,
         }
       : null,
@@ -53,5 +56,6 @@ export function buildShellModel(input: ShellInput): StorefrontShellModel {
     search: { action: '/search', query: input.searchQuery },
     cart: { enabled: input.cartEnabled, href: '/cart' },
     account: { enabled: input.accountsEnabled, href: '/account' },
+    categoryMenus: input.categoryMenus,
   };
 }

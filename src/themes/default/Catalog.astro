@@ -5,17 +5,7 @@ import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
- *
- * The catalog, rendered at both `/` and `/products`. It performs no queries and
- * parses no query parameters: every product, link, and URL on `model` is
- * already built and bounded.
- *
- * Keep <CatalogSort> and <CatalogPagination>. Their hrefs encode the query
- * semantics the catalog's canonical URLs and caching depend on, and their
- * landmarks and rel hints are what make a paginated series legible to crawlers.
- *
- * See CUSTOMIZING.md for the full contract.
+ * Catálogo principal de UnlockGSMTools en `/` y `/products` (Español México, Dark Tech + Android 17 UI).
  */
 interface Props {
   model: CatalogPageModel;
@@ -24,20 +14,45 @@ interface Props {
 const { model } = Astro.props;
 ---
 
-<div class="mb-10">
-  <p class="text-xs uppercase tracking-[0.25em] text-muted">{model.eyebrow}</p>
-  <h1 class="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">{model.heading}</h1>
-</div>
+{/* Hero estilo Android 17 Dark Tech con acentos verde neón */}
+<section class="android-tile mb-10 overflow-hidden p-6 sm:p-10">
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-brand">
+        <span class="h-2 w-2 rounded-full bg-brand"></span>
+        <span>{model.eyebrow}</span>
+      </div>
+      <h1 class="mt-4 font-serif text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
+        {model.heading}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-muted sm:text-lg">
+        Licencias digitales oficiales y créditos de servidor para técnicos GSM en México.
+        Precios finales en pesos mexicanos (MXN) sin cargos ocultos y pago inmediato con Stripe.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+      <div class="rounded-2xl border border-line bg-[#0d131a] px-4 py-3.5">
+        <span class="block text-xs font-bold uppercase tracking-wider text-brand">100% Digital</span>
+        <span class="mt-0.5 block text-sm font-semibold text-ink">Sin Box ni Dongle</span>
+      </div>
+      <div class="rounded-2xl border border-line bg-[#0d131a] px-4 py-3.5">
+        <span class="block text-xs font-bold uppercase tracking-wider text-brand">Pesos MXN</span>
+        <span class="mt-0.5 block text-sm font-semibold text-ink">Precios netos cerrados</span>
+      </div>
+    </div>
+  </div>
+</section>
 
 {
   model.categories.length > 0 && (
-    <div class="mb-12 flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-widest text-muted">
+    <div class="mb-8 flex flex-wrap items-center gap-2.5">
       {model.categories.map((category) => (
         <a
           href={category.href}
-          class="border-b border-transparent pb-0.5 hover:border-brand hover:text-brand"
+          class="android-pill-btn text-sm"
         >
-          {category.text}
+          <span>{category.text}</span>
         </a>
       ))}
     </div>
@@ -47,17 +62,14 @@ const { model } = Astro.props;
 <CatalogSort model={model.sort} />
 
 {
-  /* role="status" is the contract, not the wording: an empty catalog must
-     announce itself to assistive technology rather than rendering a blank
-     grid. Reword it freely; keep the role and keep it non-empty. */
   model.products.length === 0 && (
-    <p role="status" class="text-muted">
-      No products yet.
+    <p role="status" class="android-tile p-8 text-center text-base text-muted">
+      Aún no hay productos disponibles en esta sección.
     </p>
   )
 }
 
-<ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3">
+<ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
   {model.products.map((card, i) => <ProductCard card={card} index={i} />)}
 </ul>
 

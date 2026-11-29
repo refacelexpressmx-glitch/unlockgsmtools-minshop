@@ -14,10 +14,6 @@ import { readCart, resolveCart } from '../features/cart/cart';
 import { enabledMethods } from '../features/payments';
 import ProductImage from '../features/products/ProductImage.astro';
 
-// Express checkout — a single payment-method-picker step (first listed = the
-// store's default). Two sources: "Buy now" (a single product_id [+ variant/extras])
-// or the whole cart (no product_id → reads the cart cookie). Skips the full cart
-// page; the chosen method posts to /api/checkout, carrying the same source.
 const isPost = Astro.request.method === 'POST';
 const form = isPost ? await Astro.request.formData() : null;
 const fld = (n: string) => (form?.get(n) ?? Astro.url.searchParams.get(n) ?? '').toString().trim();
@@ -29,16 +25,11 @@ interface DisplayLine {
   qty: number;
 }
 
-// Buy-now identifiers are prefixed public IDs (prod_/var_/xtra_); numeric row
-// IDs are never accepted.
 const productPublicId = parsePublicId(fld('product_id'), 'product');
 const isBuyNow = productPublicId !== null;
 
 let lines: DisplayLine[] = [];
-// Parallel model for the shipping question only ("does anything here ship?") —
-// the display lines deliberately drop the product/variant rows.
 let weightLines: Parameters<typeof shipmentWeightFor>[0] = [];
-// Fields each method form re-sends to /api/checkout to reproduce this exact order.
 let carry: { name: string; value: string }[] = [];
 let backHref = '/';
 
@@ -59,7 +50,7 @@ if (isBuyNow && productPublicId) {
       : null;
   if (variants.length > 0 && !variant) {
     return Astro.redirect(
-      `/products/${product.slug}?error=${encodeURIComponent(`Please choose a ${product.variant_label || 'option'}.`)}`,
+      `/products/${product.slug}?error=${encodeURIComponent(`Por favor selecciona ${product.variant_label || 'una opción'}.`)}`,
       303,
     );
   }
@@ -67,7 +58,7 @@ if (isBuyNow && productPublicId) {
     ? await getExtrasByPublicIds(env.DB, product.id, extraPublicIds)
     : [];
   if ((variant ? variant.stock : product.stock) <= 0) {
-    return Astro.redirect(`/products/${product.slug}?error=Sold+out`, 303);
+    return Astro.redirect(`/products/${product.slug}?error=Agotado`, 303);
   }
   lines = [
     {
@@ -89,17 +80,11 @@ if (isBuyNow && productPublicId) {
 } else {
   const { lines: cartLines } = await resolveCart(env.DB, readCart(Astro.cookies));
   if (cartLines.length === 0) return Astro.redirect('/cart', 303);
-  // Stock can drop between adding to the cart and checking out. Bounce to the cart
-  // rather than rendering a total the shopper can't actually buy: this page has no
-  // quantity or remove controls, and /cart already flags the offending line
-  // ("Only N available"). reserveInventory is still the real guarantee — it catches
-  // the race after this check — but that fires only once they've entered an address
-  // and picked shipping, which is a late, frustrating place to be told.
   const short = cartLines.find((l) => l.qty > l.availableStock);
   if (short) {
     return Astro.redirect(
       `/cart?error=${encodeURIComponent(
-        'Some items are no longer available in the quantity you selected. Please review your cart.',
+        'Algunos productos ya no tienen suficiente inventario. Revisa tu carrito.',
       )}`,
       303,
     );
@@ -120,7 +105,6 @@ if (isBuyNow && productPublicId) {
 
 const totalCents = lines.reduce((s, l) => s + l.unitPriceCents * l.qty, 0);
 
-// Only the actually-usable rails, default first. None → no checkout (cart-style).
 const methods = Astro.locals.settings ? enabledMethods(Astro.locals.settings) : [];
 if (methods.length === 0) return Astro.redirect(backHref, 303);
 
@@ -132,106 +116,119 @@ const destination = stripeDestination(
   Astro.request.headers.get('cf-ipcountry'),
 );
 
-const heading = isBuyNow ? 'Buy now' : 'Checkout';
+const heading = isBuyNow ? 'Compra rápida' : 'Finalizar compra';
 const METHOD: Record<string, { label: string; hint: string }> = {
-  stripe: { label: 'Pay with card', hint: 'Visa, Mastercard, Apple Pay & more' },
-  lightning: { label: 'Pay with Lightning ⚡', hint: 'Instant — from any Lightning wallet' },
-  opennode: { label: 'Pay with Bitcoin', hint: 'On-chain or Lightning (OpenNode)' },
-  demo: { label: 'Demo checkout', hint: 'Simulated — places a real test order, no charge' },
+  stripe: {
+    label: 'Pagar con tarjeta (Stripe)',
+    hint: 'Visa, Mastercard, American Express, Apple Pay y Google Pay',
+  },
+  lightning: {
+    label: 'Pagar con Bitcoin Lightning ⚡',
+    hint: 'Pago instantáneo desde cualquier billetera Lightning',
+  },
+  opennode: {
+    label: 'Pagar con Bitcoin',
+    hint: 'On-chain o Lightning (OpenNode)',
+  },
+  demo: {
+    label: 'Compra de demostración',
+    hint: 'Simulación sin cargo real',
+  },
 };
 ---
 
-<Layout title="Checkout" description="Express checkout.">
-  <div class="mx-auto max-w-md">
-    <p class="text-xs uppercase tracking-[0.25em] text-muted">Express checkout</p>
-    <h1 class="mt-2 mb-6 font-serif text-3xl tracking-tight sm:text-4xl">{heading}</h1>
+<Layout title="Finalizar compra" description="Pago seguro en pesos mexicanos.">
+  <div class="mx-auto max-w-lg">
+    <div class="android-tile p-6 sm:p-8">
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-brand">Pago Directo Seguro</p>
+      <h1 class="mt-2 mb-6 font-serif text-3xl font-extrabold tracking-tight sm:text-4xl">
+        {heading}
+      </h1>
 
-    <ul class="divide-y divide-line border-y border-line">
-      {
-        lines.map((l) => (
-          <li class="flex items-center gap-4 py-4">
-            <ProductImage
-              imageKey={l.imageKey}
-              alt=""
-              usage="thumbnail"
-              fade
-              class="h-16 w-16 shrink-0 rounded object-cover"
-            />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium">{l.name}</p>
-              <p class="text-xs text-muted">Qty {l.qty}</p>
-            </div>
-            <span class="tabular-nums">{formatPrice(l.unitPriceCents * l.qty)}</span>
-          </li>
-        ))
-      }
-    </ul>
+      <ul class="space-y-3 border-y border-line py-4">
+        {
+          lines.map((l) => (
+            <li class="flex items-center gap-4">
+              <ProductImage
+                imageKey={l.imageKey}
+                alt=""
+                usage="thumbnail"
+                fade
+                class="h-16 w-16 shrink-0 rounded-2xl object-cover ring-1 ring-white/10"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-base font-bold text-ink">{l.name}</p>
+                <p class="text-xs text-muted">Cantidad: {l.qty}</p>
+              </div>
+              <span class="text-lg font-extrabold tabular-nums text-brand">
+                {formatPrice(l.unitPriceCents * l.qty)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
 
-    <div class="mt-4 flex items-center justify-between">
-      <span class="text-xs uppercase tracking-widest text-muted">Total</span>
-      <span class="text-lg tabular-nums">{formatPrice(totalCents)}</span>
-    </div>
+      <div class="mt-5 flex items-center justify-between">
+        <span class="text-sm font-bold uppercase tracking-wider text-muted">Total neto</span>
+        <span class="text-2xl font-black tabular-nums text-brand">{formatPrice(totalCents)}</span>
+      </div>
 
-    {/* One button per enabled method (first = the store's default → primary). Each
-        re-sends the same source to /api/checkout with its method. */}
-    <div class="mt-6 space-y-2">
-      {
-        methods.map((m, i) => (
-          <form method="POST" action="/api/checkout">
-            {carry.map((c) => (
-              <input type="hidden" name={c.name} value={c.value} />
-            ))}
-            <input type="hidden" name="method" value={m} />
-            {/* Stripe prices its static rate list from this choice; the other
-                rails collect the address on /checkout. A single remaining country
-                still submits, or the server would fall back to the raw first
-                zone — possibly the very country the Stripe filter removed. */}
-            {m === 'stripe' && destination.showSelect && (
-              <label class="mb-2 flex items-center justify-between gap-2 text-xs uppercase tracking-widest text-muted">
-                Ship to
-                <select
-                  name="country"
-                  class="rounded-md border border-line px-2 py-1.5 text-sm normal-case tracking-normal text-ink"
-                >
-                  {destination.countries.map((c) => (
-                    <option value={c} selected={c === destination.defaultCountry}>
-                      {destination.label(c)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {m === 'stripe' && destination.hiddenOnly && (
-              <input type="hidden" name="country" value={destination.countries[0]} />
-            )}
-            <button
-              type="submit"
-              class={`flex w-full items-center justify-between gap-3 rounded-lg px-5 py-3 text-left transition ${
-                i === 0
-                  ? 'bg-brand text-on-brand hover:bg-brand-hover'
-                  : 'border border-line text-muted hover:border-brand'
-              }`}
-            >
-              <span>
-                <span class="block text-sm font-medium">{METHOD[m]?.label ?? m}</span>
-                <span class={`block text-xs ${i === 0 ? 'text-on-brand/70' : 'text-muted'}`}>
-                  {METHOD[m]?.hint ?? ''}
+      <div class="mt-6 space-y-3">
+        {
+          methods.map((m, i) => (
+            <form method="POST" action="/api/checkout">
+              {carry.map((c) => (
+                <input type="hidden" name={c.name} value={c.value} />
+              ))}
+              <input type="hidden" name="method" value={m} />
+              {m === 'stripe' && destination.showSelect && (
+                <label class="mb-2 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-muted">
+                  País
+                  <select
+                    name="country"
+                    class="rounded-xl border border-line bg-[#0c1218] px-3 py-2 text-sm normal-case tracking-normal text-ink"
+                  >
+                    {destination.countries.map((c) => (
+                      <option value={c} selected={c === destination.defaultCountry}>
+                        {destination.label(c)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {m === 'stripe' && destination.hiddenOnly && (
+                <input type="hidden" name="country" value={destination.countries[0]} />
+              )}
+              <button
+                type="submit"
+                class={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left transition ${
+                  i === 0
+                    ? 'bg-brand text-on-brand font-extrabold shadow-[0_0_24px_rgba(57,255,20,0.28)] hover:bg-brand-hover'
+                    : 'border border-line bg-[#0d141c] text-ink hover:border-brand'
+                }`}
+              >
+                <span>
+                  <span class="block text-base font-extrabold">{METHOD[m]?.label ?? m}</span>
+                  <span class={`block text-xs font-medium ${i === 0 ? 'text-on-brand/80' : 'text-muted'}`}>
+                    {METHOD[m]?.hint ?? ''}
+                  </span>
                 </span>
-              </span>
-              <span aria-hidden="true" class={i === 0 ? 'text-on-brand/80' : 'text-faint'}>
-                &rarr;
-              </span>
-            </button>
-          </form>
-        ))
-      }
-    </div>
+                <span aria-hidden="true" class="text-lg font-bold">
+                  &rarr;
+                </span>
+              </button>
+            </form>
+          ))
+        }
+      </div>
 
-    <a
-      href={backHref}
-      class="mt-6 inline-block text-xs uppercase tracking-widest text-faint hover:text-brand"
-    >
-      &larr; Back
-    </a>
+      <a
+        href={backHref}
+        class="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted hover:text-brand"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Regresar</span>
+      </a>
+    </div>
   </div>
 </Layout>

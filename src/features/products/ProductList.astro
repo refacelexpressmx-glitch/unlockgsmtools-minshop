@@ -20,7 +20,10 @@ interface Props {
   heading?: string;
 }
 
-const { eyebrow = 'Shop', heading = 'All products' } = Astro.props;
+const {
+  eyebrow = 'Plataforma Oficial GSM México',
+  heading = 'Licencias Digitales y Créditos de Servidor',
+} = Astro.props;
 
 const model = await loadCatalogPage(env.DB, {
   base: Astro.url.pathname,

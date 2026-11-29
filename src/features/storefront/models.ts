@@ -60,6 +60,21 @@ export interface StorefrontLink {
   href: string;
 }
 
+/** One product row inside the Android-style category dropdown menu. */
+export interface StorefrontMenuProduct {
+  name: string;
+  href: string;
+  iconSrc: string;
+  soldCount: number;
+}
+
+/** A top-level category dropdown group (e.g. Licencias Digitales, Créditos de Servidor). */
+export interface StorefrontCategoryDropdown {
+  slug: string;
+  label: string;
+  items: StorefrontMenuProduct[];
+}
+
 /**
  * Everything the header and footer need, for every route that renders them.
  *
@@ -79,6 +94,8 @@ export interface StorefrontShellModel {
   search: { action: string; query: string };
   cart: { enabled: boolean; href: string };
   account: { enabled: boolean; href: string };
+  /** Android-style interactive category dropdown menus, ordered by best-sellers first. */
+  categoryMenus?: StorefrontCategoryDropdown[];
 }
 
 /** One sort control. `current` marks the field the list is ordered by; clicking
